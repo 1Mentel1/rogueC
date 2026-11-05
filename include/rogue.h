@@ -12,6 +12,9 @@
 #define SEEN_COLOR 2
 #define PLAYER_COLOR 3
 #define ENEMY_COLOR 4
+#define LOOT_COLOR 5
+#define SEEN_ENTITY 6
+
 
 typedef struct
 {
@@ -35,6 +38,7 @@ typedef struct
   int hp;
   int maxHp;
   int gold;
+  int xp;
 } EntityStatistics;
 
 typedef struct
@@ -50,6 +54,8 @@ typedef struct
   Position pos;
   char ch;
   int color;
+  bool visible;
+  bool seen;
 } Entity;
 
 typedef struct
@@ -58,18 +64,27 @@ typedef struct
   EntityStatistics stats;
 } Player;
 
+typedef struct 
+{
+  char name[16];
+  Entity* entity;
+} Enemy;
+
 
 //draw
 void drawMap(void);
 void drawEntity(Entity* entity);
 void drawEverything(void);
+void drawPlayer(void);
 void drawHud(void);
+void printMessage(char newMsg[]);
 
 //game
 bool cursesSetup(void);
 void setup(void);
 void gameLoop(void);
 void exitGame(void);
+bool addToEntityBuffer(Entity* ent);
 
 //map
 Tile** createMapTiles(void);
@@ -97,12 +112,17 @@ int getManhDistance(Position origin, Position target);
 int getSign(int a);
 int randRange(int min, int max);
 bool isInMap(int y, int x);
-void printMessage(char newMsg[]);
+bool isInCircle(int y, int x, int c_y, int c_x, int rad);
+
+//enemy
+Enemy* createEnemy(Position start_pos, char symbol, char name[]);
 
 // externals
 extern const int MAP_HEIGHT;
 extern const int MAP_WIDTH;
 extern Player* player;
+extern Entity* entityBuffer[64];
+extern int xpReq[];
 extern Tile** map;
 
 #endif

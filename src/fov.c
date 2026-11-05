@@ -26,7 +26,17 @@ void makeFOV(Entity* player)
         } 
       } 
     } 
-  } 
+  }
+  for(int i=0; i<sizeof(entityBuffer) / sizeof(Entity*);i++){
+    if(entityBuffer[i] != NULL 
+      && isInMap(entityBuffer[i]->pos.y, entityBuffer[i]->pos.x) 
+      && isInCircle(entityBuffer[i]->pos.y,entityBuffer[i]->pos.x,player->pos.y,player->pos.x,RADIUS) 
+      && lineOfSight(player->pos, entityBuffer[i]->pos))
+    {
+      entityBuffer[i]->visible = TRUE;
+      entityBuffer[i]->seen = TRUE;
+    }
+  }
 }
 
 void clearFOV(Entity* player)
@@ -41,21 +51,24 @@ void clearFOV(Entity* player)
       if (isInMap(y, x))
         map[y][x].visible = FALSE;
     }
-  } 
+  }
+  
+  for(int i=0; i<sizeof(entityBuffer) / sizeof(Entity*);i++){
+    if(entityBuffer[i] != NULL){
+      entityBuffer[i]->visible = FALSE;
+    }
+  }
 }
 
 bool lineOfSight(Position origin, Position target)
 {
-  int t, x, y, abs_delta_x, abs_delta_y, sign_x, sign_y, delta_x, delta_y;
+  int t, x, y, abs_delta_x, abs_delta_y, sign_x, sign_y;
 
-  delta_x = origin.x - target.x;
-  delta_y = origin.y - target.y;
+  abs_delta_x = abs(origin.x - target.x);
+  abs_delta_y = abs(origin.y - target.y);
 
-  abs_delta_x = abs(delta_x);
-  abs_delta_y = abs(delta_y);
-
-  sign_x = getSign(delta_x);
-  sign_y = getSign(delta_y);
+  sign_x = getSign(origin.x - target.x);
+  sign_y = getSign(origin.y - target.y);
 
   x = target.x;
   y = target.y;

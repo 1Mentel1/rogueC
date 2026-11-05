@@ -26,20 +26,48 @@ void drawMap(void)
 
 void drawEntity(Entity* entity)
 { 
-  mvaddch(entity->pos.y, entity->pos.x, entity->ch | entity->color);
-} 
+  if(entity->visible){
+    mvaddch(entity->pos.y, entity->pos.x, entity->ch | entity->color);
+  } else if (entity->seen){
+    mvaddch(entity->pos.y, entity->pos.x, entity->ch | COLOR_PAIR(SEEN_ENTITY));
+  }
+}
+
+void drawPlayer(void){
+  mvaddch(player->entity->pos.y, player->entity->pos.x, player->entity->ch | player->entity->color);
+}
 
 void drawEverything(void)
 {
   clear();
   drawMap();
-  drawEntity(player->entity);
+  
+  for(int i=0; i<sizeof(entityBuffer) / sizeof(Entity*);i++){
+    if(entityBuffer[i] != NULL){
+      drawEntity(entityBuffer[i]);
+    }
+  }
+
+  drawPlayer();
+
   drawHud();
-  //mvprintw(MAP_HEIGHT+3, 1, msg);
+  mvprintw(MAP_HEIGHT+3, 1, msg);
 }
 
 void drawHud(void){
-  mvprintw(MAP_HEIGHT+3, 1, "Lvl: %d  HP: %d/%d  Gold: %d  XP: ",player->stats.level,player->stats.hp,player->stats.maxHp,player->stats.gold);
+  int i = 1;
+  mvprintw(i, MAP_WIDTH+1, "LEVEL: %d",player->stats.level);
+  i+=1;
+  mvprintw(i, MAP_WIDTH+1, "HP: %d/%d",player->stats.hp,player->stats.maxHp);
+  i+=1;
+  mvprintw(i, MAP_WIDTH+1, "ATK: %d",player->stats.attack);
+  i+=1;
+  mvprintw(i, MAP_WIDTH+1, "DEF: %d",player->stats.defence);
+  i+=1;
+  mvprintw(i, MAP_WIDTH+1, "GOLD: %d",player->stats.gold);
+  i+=1;
+  mvprintw(i, MAP_WIDTH+1, "XP: %d/%d",player->stats.xp,xpReq[player->stats.level-1]);
+  i+=1;
 }
 
 void printMessage(char newMsg[])

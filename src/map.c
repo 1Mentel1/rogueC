@@ -1,5 +1,7 @@
 #include <rogue.h>
 
+Position maxRoomSize = {8,15};
+
 Tile** createMapTiles(void)
 { 
   Tile** tiles = calloc(MAP_HEIGHT, sizeof(Tile*));
@@ -22,17 +24,21 @@ Tile** createMapTiles(void)
 Position setupMap(void)
 {
   int y, x, height, width, n_rooms;
-  n_rooms =  randRange(5,15);
+  n_rooms =  randRange(7,12);
   Room* rooms = calloc(n_rooms, sizeof(Room));
   Position start_pos;
-
+  
   for (int i = 0; i < n_rooms; i++){
-    y = randRange(1,MAP_HEIGHT-10-1);
-    x = randRange(1,MAP_WIDTH-20-1);
-    height = randRange(3,10);
-    width = randRange(5,20);
+    y = randRange(1,MAP_HEIGHT-maxRoomSize.y-1);
+    x = randRange(1,MAP_WIDTH-maxRoomSize.x-1);
+    height = randRange(3,maxRoomSize.y);
+    width = randRange(5,maxRoomSize.x);
     rooms[i] = createRoom(y, x, height, width);
     addRoomToMap(rooms[i]);
+
+    if (i > 0){
+      addToEntityBuffer(createEnemy(rooms[i].center, 'o', "orc")->entity);
+    }
 
     if (i > 0){
        connectRoomCenters(rooms[i-1].center, rooms[i].center);

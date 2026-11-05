@@ -12,8 +12,10 @@ bool cursesSetup(void)
 
     init_pair(VISIBLE_COLOR, COLOR_WHITE, COLOR_BLACK);
     init_pair(SEEN_COLOR, COLOR_CYAN, COLOR_BLACK);
-    init_pair(PLAYER_COLOR, COLOR_YELLOW, COLOR_BLACK);
+    init_pair(PLAYER_COLOR, COLOR_GREEN, COLOR_BLACK);
     init_pair(ENEMY_COLOR, COLOR_RED, COLOR_BLACK);
+    init_pair(LOOT_COLOR, COLOR_YELLOW, COLOR_BLACK);
+    init_pair(SEEN_ENTITY, COLOR_MAGENTA, COLOR_BLACK);
     return 1;
   } else {
     mvprintw(20, 50, "Your system doesn't support color. Can't start game!");
@@ -50,6 +52,29 @@ void gameLoop(void)
 void exitGame(void)
 { 
   endwin();
+  cleanMem()
+  
+}
+
+bool addToEntityBuffer(Entity* ent){
+  int i = 0;
+  while(i <= sizeof(entityBuffer)/sizeof(Entity*)){
+    if(entityBuffer[i]==NULL){
+      entityBuffer[i]=ent;
+      return 1;
+    }
+    i+=1;
+  }
+  return 0;
+}
+
+void cleanMem(void){
+  free(player->entity);
   free(player);
+  for(int i=0; i<sizeof(entityBuffer) / sizeof(Entity*);i++){
+    if(entityBuffer[i] != NULL){
+      free(entityBuffer[i]);
+    }
+  }
   freeMap();
 }

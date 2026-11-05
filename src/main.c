@@ -5,14 +5,13 @@ const int MAP_WIDTH = 100;
 
 
 Player* player;
+int xpReq[] = {10,15,25,40,65};
 Tile** map;
-Entity* enemyBuffer[64];
+Entity* entityBuffer[64] = {NULL};
 
 int main(void)
 {
   setup();
-
-  printMessage("Text");
   
   gameLoop();
 

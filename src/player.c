@@ -1,7 +1,5 @@
 #include <rogue.h>
 
-int xpReq[5] = [10,]
-
 Player* createPlayer(Position start_pos)
 {
   Player* newPlayer = calloc(1, sizeof(Player));
@@ -16,6 +14,7 @@ Player* createPlayer(Position start_pos)
   newPlayer->stats.maxHp = 10;
   newPlayer->stats.hp = 10;
   newPlayer->stats.gold = 0;
+  newPlayer->stats.xp = 0;
   
   return newPlayer;
 }

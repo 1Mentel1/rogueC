@@ -27,3 +27,7 @@ bool isInMap(int y, int x)
 { 
   return ((0 <= y && y < MAP_HEIGHT) && (0 <= x && x < MAP_WIDTH));
 }
+
+bool isInCircle(int y, int x, int c_y, int c_x, int rad){
+    return ((x-c_x)*(x-c_x)+(y-c_y)*(y-c_y)) < rad*rad;
+}
