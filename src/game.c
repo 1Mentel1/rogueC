@@ -52,7 +52,7 @@ void gameLoop(void)
 void exitGame(void)
 { 
   endwin();
-  cleanMem()
+  cleanMem();
   
 }
 

@@ -37,6 +37,8 @@ typedef struct
   int level;
   int hp;
   int maxHp;
+  int attack;
+  int defence;
   int gold;
   int xp;
 } EntityStatistics;
@@ -84,6 +86,7 @@ bool cursesSetup(void);
 void setup(void);
 void gameLoop(void);
 void exitGame(void);
+void cleanMem(void);
 bool addToEntityBuffer(Entity* ent);
 
 //map
