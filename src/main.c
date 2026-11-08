@@ -3,7 +3,6 @@
 const int MAP_HEIGHT = 25;
 const int MAP_WIDTH = 100;
 
-
 Player* player;
 int xpReq[] = {10,15,25,40,65};
 Tile** map;

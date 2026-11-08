@@ -58,6 +58,7 @@ typedef struct
   int color;
   bool visible;
   bool seen;
+  char name[16];
 } Entity;
 
 typedef struct
@@ -68,7 +69,6 @@ typedef struct
 
 typedef struct 
 {
-  char name[16];
   Entity* entity;
 } Enemy;
 
@@ -127,5 +127,6 @@ extern Player* player;
 extern Entity* entityBuffer[64];
 extern int xpReq[];
 extern Tile** map;
+extern Entity* closestEnt[3];
 
 #endif

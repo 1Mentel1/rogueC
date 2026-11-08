@@ -55,19 +55,22 @@ void drawEverything(void)
 }
 
 void drawHud(void){
-  int i = 1;
-  mvprintw(i, MAP_WIDTH+1, "LEVEL: %d",player->stats.level);
-  i+=1;
-  mvprintw(i, MAP_WIDTH+1, "HP: %d/%d",player->stats.hp,player->stats.maxHp);
-  i+=1;
-  mvprintw(i, MAP_WIDTH+1, "ATK: %d",player->stats.attack);
-  i+=1;
-  mvprintw(i, MAP_WIDTH+1, "DEF: %d",player->stats.defence);
-  i+=1;
-  mvprintw(i, MAP_WIDTH+1, "GOLD: %d",player->stats.gold);
-  i+=1;
-  mvprintw(i, MAP_WIDTH+1, "XP: %d/%d",player->stats.xp,xpReq[player->stats.level-1]);
-  i+=1;
+  int r = 1;
+  mvprintw(r, MAP_WIDTH+1, "LEVEL: %d",player->stats.level); r+=1;
+  mvprintw(r, MAP_WIDTH+1, "HP: %d/%d",player->stats.hp,player->stats.maxHp); r+=1;
+  mvprintw(r, MAP_WIDTH+1, "ATK: %d",player->stats.attack); r+=1;
+  mvprintw(r, MAP_WIDTH+1, "DEF: %d",player->stats.defence); r+=1;
+  mvprintw(r, MAP_WIDTH+1, "GOLD: %d",player->stats.gold); r+=1;
+  mvprintw(r, MAP_WIDTH+1, "XP: %d/%d",player->stats.xp,xpReq[player->stats.level-1]); r+=1;
+  r+=1;
+  mvprintw(r, MAP_WIDTH+1, "Player sees:"); r+=1;
+  for(int j=0; j<sizeof(closestEnt) / sizeof(Entity*);j++){
+    if(closestEnt[j] != NULL){
+      mvaddch(r, MAP_WIDTH+1, closestEnt[j]->ch | closestEnt[j]->color);
+      mvprintw(r, MAP_WIDTH+3, "%s",  closestEnt[j]->name);
+      r+=1;
+    }
+  }
 }
 
 void printMessage(char newMsg[])

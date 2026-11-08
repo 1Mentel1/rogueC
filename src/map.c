@@ -37,7 +37,7 @@ Position setupMap(void)
     addRoomToMap(rooms[i]);
 
     if (i > 0){
-      addToEntityBuffer(createEnemy(rooms[i].center, 'o', "orc")->entity);
+      addToEntityBuffer(createEnemy(rooms[i].center, 'r', "rat")->entity);
     }
 
     if (i > 0){

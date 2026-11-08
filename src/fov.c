@@ -1,9 +1,36 @@
 #include <rogue.h>
 
+Entity* closestEnt[3] = {NULL};
+int highestDist = 0;
+
+void add_to_list(Entity* entity, Entity* player){
+  int len = sizeof(closestEnt) / sizeof(Entity*);
+  int i = 0;
+  while(i < len){
+    if(closestEnt[i] != NULL){
+      if(getManhDistance(player->pos, entity->pos) < getManhDistance(player->pos, closestEnt[i]->pos)){
+        for(unsigned int j = len ; j-- > i ;){
+          closestEnt[j] = closestEnt[j-1];
+        }
+        closestEnt[i] = entity;
+        if(closestEnt[len-1] != NULL && highestDist < getManhDistance(player->pos, closestEnt[len-1]->pos)){
+          highestDist = getManhDistance(player->pos, closestEnt[len-1]->pos);
+        }
+        break;
+      }
+    } else {
+      closestEnt[i] = entity;
+      break;
+    }
+    i++;
+  }
+  
+}
+
 void makeFOV(Entity* player)
 { 
   int y, x, distance;
-  int RADIUS = 15;
+  int RADIUS = 10;
   Position target;
 
   map[player->pos.y][player->pos.x].visible = TRUE;
@@ -27,14 +54,33 @@ void makeFOV(Entity* player)
       } 
     } 
   }
+  //Entities
+  highestDist = 0;
+  for(int i=0; i<sizeof(closestEnt) / sizeof(Entity*);i++){
+    closestEnt[i] = NULL;
+  }
+  int seenEnt = 0;
   for(int i=0; i<sizeof(entityBuffer) / sizeof(Entity*);i++){
     if(entityBuffer[i] != NULL 
       && isInMap(entityBuffer[i]->pos.y, entityBuffer[i]->pos.x) 
       && isInCircle(entityBuffer[i]->pos.y,entityBuffer[i]->pos.x,player->pos.y,player->pos.x,RADIUS) 
-      && lineOfSight(player->pos, entityBuffer[i]->pos))
+      && lineOfSight(player->pos, entityBuffer[i]->pos)
+    )
     {
       entityBuffer[i]->visible = TRUE;
       entityBuffer[i]->seen = TRUE;
+      int dist = getManhDistance(player->pos,entityBuffer[i]->pos);
+      if(seenEnt < sizeof(closestEnt) / sizeof(Entity*)){
+        if(dist > highestDist){
+          highestDist = dist;
+        }
+        add_to_list(entityBuffer[i],player);
+      } else {
+        if(dist < highestDist){
+          add_to_list(entityBuffer[i],player);
+        }
+      }
+      seenEnt+=1;
     }
   }
 }
@@ -42,7 +88,7 @@ void makeFOV(Entity* player)
 void clearFOV(Entity* player)
 { 
   int y, x;
-  int RADIUS = 15;
+  int RADIUS = 10;
 
   for (y = player->pos.y - RADIUS; y < player->pos.y + RADIUS; y++)
   { 
@@ -62,6 +108,7 @@ void clearFOV(Entity* player)
 
 bool lineOfSight(Position origin, Position target)
 {
+  if (origin.x == target.x && origin.y == target.y){return TRUE;}
   int t, x, y, abs_delta_x, abs_delta_y, sign_x, sign_y;
 
   abs_delta_x = abs(origin.x - target.x);

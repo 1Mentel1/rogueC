@@ -1,17 +1,21 @@
 #include <rogue.h>
 
+//int num = 0;
+
 Enemy* createEnemy(Position start_pos, char symbol, char name[])
 {
   Enemy* newEnemy = calloc(1, sizeof(Enemy));
   Entity* newEntity = calloc(1, sizeof(Entity));
-  //Player* newPlayer = calloc(1, sizeof(Player));
   newEnemy->entity = newEntity;
-  newEnemy->entity->pos.y = start_pos.y;
-  newEnemy->entity->pos.x = start_pos.x;
-  newEnemy->entity->ch = symbol;
-  newEnemy->entity->color = COLOR_PAIR(ENEMY_COLOR);
-  newEnemy->entity->visible = FALSE;
-  newEnemy->entity->seen = FALSE;
+  newEntity->pos.y = start_pos.y;
+  newEntity->pos.x = start_pos.x;
+  newEntity->ch = symbol;
+  newEntity->color = COLOR_PAIR(ENEMY_COLOR);
+  newEntity->visible = FALSE;
+  newEntity->seen = FALSE;
+  //char c = num + '0'; num+=1;
+  strcpy(newEntity->name, name);
+  //strncat(newEntity->name, &c, 1);
   
   return newEnemy;
 }

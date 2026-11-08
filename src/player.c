@@ -12,6 +12,8 @@ Player* createPlayer(Position start_pos)
   newPlayer->entity->color = COLOR_PAIR(PLAYER_COLOR);
   newPlayer->stats.level = 1;
   newPlayer->stats.maxHp = 10;
+  newPlayer->stats.attack = 1;
+  newPlayer->stats.defence = 0;
   newPlayer->stats.hp = 10;
   newPlayer->stats.gold = 0;
   newPlayer->stats.xp = 0;
