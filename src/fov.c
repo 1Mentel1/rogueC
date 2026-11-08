@@ -1,6 +1,6 @@
 #include <rogue.h>
 
-Entity* closestEnt[3] = {NULL};
+Entity* closestEnt[8] = {NULL};
 int highestDist = 0;
 
 void add_to_list(Entity* entity, Entity* player){
@@ -24,7 +24,6 @@ void add_to_list(Entity* entity, Entity* player){
     }
     i++;
   }
-  
 }
 
 void makeFOV(Entity* player)

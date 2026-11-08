@@ -1,0 +1,28 @@
+#include <rogue.h>
+
+void set_as_gold(Item* item,int value){
+    item->coinGain=value;
+    item->entity->ch='G';
+}
+
+Item* createItem(Position start_pos, char name[], int type, int value){
+    Item* newItem = calloc(1, sizeof(Item));
+    Entity* newEntity = calloc(1, sizeof(Entity));
+    newItem->entity = newEntity;
+    newEntity->pos.y = start_pos.y;
+    newEntity->pos.x = start_pos.x;
+    newEntity->color = COLOR_PAIR(LOOT_COLOR);
+    newEntity->visible = FALSE;
+    newEntity->seen = FALSE;
+    strcpy(newEntity->name,name);
+    newEntity->type = Type_Item;
+    newEntity->parent = newItem;
+
+    switch (type)
+    {
+    case 0: set_as_gold(newItem,value); break;
+    default: break;
+    }
+
+    return newItem;
+}

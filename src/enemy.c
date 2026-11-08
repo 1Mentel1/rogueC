@@ -13,6 +13,8 @@ Enemy* createEnemy(Position start_pos, char symbol, char name[])
   newEntity->color = COLOR_PAIR(ENEMY_COLOR);
   newEntity->visible = FALSE;
   newEntity->seen = FALSE;
+  newEntity->type = Type_Enemy;
+  newEntity->parent = newEnemy;
   //char c = num + '0'; num+=1;
   strcpy(newEntity->name, name);
   //strncat(newEntity->name, &c, 1);

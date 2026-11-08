@@ -7,13 +7,18 @@
 #include <math.h>
 #include <string.h>
 
-//COLORS
+//Colors
 #define VISIBLE_COLOR 1
 #define SEEN_COLOR 2
 #define PLAYER_COLOR 3
 #define ENEMY_COLOR 4
 #define LOOT_COLOR 5
 #define SEEN_ENTITY 6
+
+//Entity Types
+#define Type_Player 0
+#define Type_Item 1
+#define Type_Enemy 2
 
 
 typedef struct
@@ -37,7 +42,9 @@ typedef struct
   int level;
   int hp;
   int maxHp;
+  int attackBase;
   int attack;
+  int defenceBase;
   int defence;
   int gold;
   int xp;
@@ -53,12 +60,16 @@ typedef struct
 
 typedef struct
 {
-  Position pos;
+  int type;
+  void* parent;
+
   char ch;
+  char name[16];
+
+  Position pos;
   int color;
   bool visible;
   bool seen;
-  char name[16];
 } Entity;
 
 typedef struct
@@ -70,7 +81,17 @@ typedef struct
 typedef struct 
 {
   Entity* entity;
+  EntityStatistics stats;
 } Enemy;
+
+typedef struct
+{
+  Entity* entity;
+  int hpHeal;
+  int coinGain;
+  int atkBase;
+  int defBase;
+}Item;
 
 
 //draw
@@ -98,6 +119,7 @@ void freeMap(void);
 Player* createPlayer(Position start_pos);
 void handleInput(int input);
 void movePlayer(Position newPos);
+void checkCollider();
 
 //rooms
 Room createRoom(int y, int x, int height, int width);
@@ -120,6 +142,9 @@ bool isInCircle(int y, int x, int c_y, int c_x, int rad);
 //enemy
 Enemy* createEnemy(Position start_pos, char symbol, char name[]);
 
+//item
+Item* createItem(Position start_pos, char name[], int type, int value);
+
 // externals
 extern const int MAP_HEIGHT;
 extern const int MAP_WIDTH;
@@ -127,6 +152,6 @@ extern Player* player;
 extern Entity* entityBuffer[64];
 extern int xpReq[];
 extern Tile** map;
-extern Entity* closestEnt[3];
+extern Entity* closestEnt[8];
 
 #endif

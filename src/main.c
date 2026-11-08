@@ -11,7 +11,7 @@ Entity* entityBuffer[64] = {NULL};
 int main(void)
 {
   setup();
-  
+
   gameLoop();
 
   exitGame();

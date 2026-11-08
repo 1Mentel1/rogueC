@@ -1,6 +1,6 @@
 #include <rogue.h>
 
-char msg[1];
+char msg[64] = "";
 
 void drawMap(void)
 { 
@@ -49,9 +49,8 @@ void drawEverything(void)
   }
 
   drawPlayer();
-
   drawHud();
-  mvprintw(MAP_HEIGHT+3, 1, msg);
+  mvprintw(MAP_HEIGHT+1, 1, msg);
 }
 
 void drawHud(void){

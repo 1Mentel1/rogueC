@@ -45,6 +45,7 @@ void gameLoop(void)
     if (ch == 'q') { break;} 
 
     handleInput(ch);
+    checkCollider();
     drawEverything();
   } 
 }

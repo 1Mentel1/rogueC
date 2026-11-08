@@ -38,6 +38,7 @@ Position setupMap(void)
 
     if (i > 0){
       addToEntityBuffer(createEnemy(rooms[i].center, 'r', "rat")->entity);
+      addToEntityBuffer(createItem(rooms[i].pos, "pile of gold", 0, randRange(5,20))->entity);
     }
 
     if (i > 0){
