@@ -31,7 +31,11 @@ void setup(){
   
   map = createMapTiles();
   start_pos = setupMap();
-  player = createPlayer(start_pos);
+  if(player == NULL){
+    player = createPlayer(start_pos);
+  } else {
+    player->entity->pos=start_pos;
+  }
 }
 
 void gameLoop(void)
@@ -43,9 +47,11 @@ void gameLoop(void)
   while(ch = getch())
   { 
     if (ch == 'q') { break;} 
+    if (ch == '\t') {resetStage();}
 
-    handleInput(ch);
-    checkCollider();
+    if(handleInput(ch)){
+      checkCollider();
+    }
     drawEverything();
   } 
 }
@@ -53,6 +59,8 @@ void gameLoop(void)
 void exitGame(void)
 { 
   endwin();
+  free(player->entity);
+  free(player);
   cleanMem();
   
 }
@@ -70,12 +78,19 @@ bool addToEntityBuffer(Entity* ent){
 }
 
 void cleanMem(void){
-  free(player->entity);
-  free(player);
   for(int i=0; i<sizeof(entityBuffer) / sizeof(Entity*);i++){
     if(entityBuffer[i] != NULL){
+      if(entityBuffer[i]->parent != NULL){free(entityBuffer[i]->parent);}
       free(entityBuffer[i]);
+      entityBuffer[i] = NULL;
     }
   }
   freeMap();
+}
+
+void resetStage(){
+  cleanMem(); 
+  setup();
+  makeFOV(player->entity);
+  drawEverything();
 }

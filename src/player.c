@@ -1,6 +1,8 @@
 #include <rogue.h>
 
 int playerTarget = -1;
+int controlMode = 0;
+
 
 Player* createPlayer(Position start_pos)
 {
@@ -27,33 +29,77 @@ Player* createPlayer(Position start_pos)
   return newPlayer;
 }
 
-void handleInput(int input)
+bool handleInput(int input) //returns whether an input was interpreted
 {
   Position newPos = { player->entity->pos.y, player->entity->pos.x };
   
-  switch(input)
+  switch (controlMode)
   {
-    //up
-    case 'w':
-      newPos.y--;
-      break;
-    //down
-    case 's':
-      newPos.y++;
-      break;
-    //left
-    case 'a':
-      newPos.x--;
-      break;
-    //right
-    case 'd':
-      newPos.x++;
-      break;
-    default:
+    case 0:
+      switch(input)
+      {
+        //up
+        case 'w':
+          newPos.y--;
+          break;
+        //down
+        case 's':
+          newPos.y++;
+          break;
+        //left
+        case 'a':
+          newPos.x--;
+          break;
+        //right
+        case 'd':
+          newPos.x++;
+          break;
+        case 'e':
+          if(playerTarget != -1 && entityBuffer[playerTarget]->type==Type_Item){
+            useItemFromBuffer(playerTarget);
+          } else if (playerTarget != -1 && entityBuffer[playerTarget]->type==Type_Object){
+            Object* obj = entityBuffer[playerTarget]->parent;
+            objectAction(obj->actionId);
+          }
+          return TRUE;
+          break;
+        
+        default:
+          break;
+      }
       break;
     
+    case 1:
+      switch(input)
+      {
+        case 'z':
+          return TRUE;
+          break;
+        case 'x':
+          if(randRange(1,10)==1){
+            controlMode=0;
+            char str[64] = "You have ran away from the ";
+            printMessage(strcat(str,entityBuffer[playerTarget]->name));
+          } else {
+            char str[64] = "You have failed to run away from the ";
+            printMessage(strcat(str,entityBuffer[playerTarget]->name));
+          }
+          return TRUE;
+          break;
+        default:
+          break;
+      }
+      break;
+    
+    default:
+      break;
   }
-  movePlayer(newPos);
+  
+  if(player->entity->pos.y != newPos.y || player->entity->pos.x != newPos.x){
+    movePlayer(newPos);
+    return TRUE;
+  } 
+  return FALSE;
 }
 
 void movePlayer(Position newPos)
@@ -68,6 +114,8 @@ void movePlayer(Position newPos)
 }
 
 void checkCollider(){
+  bool changedTarget = TRUE;
+  int prevTarget = playerTarget;
   playerTarget = -1;
   for(int i=0; i<sizeof(entityBuffer) / sizeof(Entity*);i++){
     if(entityBuffer[i] != NULL){
@@ -78,9 +126,18 @@ void checkCollider(){
       }
     }
   }
-  
+  if(playerTarget==prevTarget){
+    changedTarget = FALSE;
+  }
+
   if(playerTarget==-1){
     printMessage("");
+  } else if(entityBuffer[playerTarget]->type==Type_Enemy) {
+    if(changedTarget){
+      controlMode=1;
+      char str[64] = "You are being attacked by a ";
+      printMessage(strcat(str,entityBuffer[playerTarget]->name));
+    }
   } else {
     char str[64] = "You are standing on a ";
     printMessage(strcat(str,entityBuffer[playerTarget]->name));

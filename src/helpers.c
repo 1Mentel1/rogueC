@@ -31,3 +31,26 @@ bool isInMap(int y, int x)
 bool isInCircle(int y, int x, int c_y, int c_x, int rad){
     return ((x-c_x)*(x-c_x)+(y-c_y)*(y-c_y)) < rad*rad;
 }
+
+char* intToStr(int num, char* returnStr){ //Based 
+    char* ptr = returnStr, *ptr1 = returnStr, tmp_char;
+    int tmp_num;
+
+    do {
+        tmp_num = num;
+        *ptr++ = "9876543210123456789" [9+(num % 10)];
+        num /= 10;
+    } while ( num );
+
+    // Apply negative sign
+    if (tmp_num < 0) *ptr++ = '-';
+    *ptr-- = '\0';
+  
+    // Reverse the string
+    while(ptr1 < ptr) {
+        tmp_char = *ptr;
+        *ptr--= *ptr1;
+        *ptr1++ = tmp_char;
+    }
+    return returnStr;
+}

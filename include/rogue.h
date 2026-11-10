@@ -19,6 +19,7 @@
 #define Type_Player 0
 #define Type_Item 1
 #define Type_Enemy 2
+#define Type_Object 3
 
 
 typedef struct
@@ -35,6 +36,7 @@ typedef struct
   bool transparent;
   bool visible;
   bool seen;
+  bool protected; //If true items and enemies can't generate on this tile.
 } Tile;
 
 typedef struct
@@ -89,10 +91,13 @@ typedef struct
   Entity* entity;
   int hpHeal;
   int coinGain;
-  int atkBase;
-  int defBase;
 }Item;
 
+typedef struct
+{
+  Entity* entity;
+  int actionId;
+} Object;
 
 //draw
 void drawMap(void);
@@ -107,17 +112,20 @@ bool cursesSetup(void);
 void setup(void);
 void gameLoop(void);
 void exitGame(void);
+void resetStage(void);
 void cleanMem(void);
 bool addToEntityBuffer(Entity* ent);
 
 //map
 Tile** createMapTiles(void);
 Position setupMap(void);
+Object* createExit(Position start_pos);
+void objectAction(int id);
 void freeMap(void);
 
 //player
 Player* createPlayer(Position start_pos);
-void handleInput(int input);
+bool handleInput(int input);
 void movePlayer(Position newPos);
 void checkCollider();
 
@@ -138,13 +146,15 @@ int getSign(int a);
 int randRange(int min, int max);
 bool isInMap(int y, int x);
 bool isInCircle(int y, int x, int c_y, int c_x, int rad);
+char* intToStr(int num, char* returnStr);
 
 //enemy
 Enemy* createEnemy(Position start_pos, char symbol, char name[]);
 
 //item
 Item* createItem(Position start_pos, char name[], int type, int value);
-
+void useItem(Item* item);
+void useItemFromBuffer(int buffer_id);
 // externals
 extern const int MAP_HEIGHT;
 extern const int MAP_WIDTH;

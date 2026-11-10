@@ -26,3 +26,17 @@ Item* createItem(Position start_pos, char name[], int type, int value){
 
     return newItem;
 }
+
+void useItem(Item* item){
+    player->stats.gold+= item->coinGain;
+    player->stats.hp+= item->hpHeal;
+    free(item->entity);
+    free(item);
+}
+
+void useItemFromBuffer(int buffer_id){
+    if(buffer_id>=0 && buffer_id < sizeof(entityBuffer)/sizeof(Entity*) && entityBuffer[buffer_id] != NULL){
+        useItem(entityBuffer[buffer_id]->parent);
+        entityBuffer[buffer_id] = NULL;
+    }
+}
