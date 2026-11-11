@@ -2,6 +2,7 @@
 
 Entity* closestEnt[8] = {NULL};
 int highestDist = 0;
+int RADIUS = 10;
 
 void add_to_list(Entity* entity, Entity* player){
   int len = sizeof(closestEnt) / sizeof(Entity*);
@@ -26,34 +27,7 @@ void add_to_list(Entity* entity, Entity* player){
   }
 }
 
-void makeFOV(Entity* player)
-{ 
-  int y, x, distance;
-  int RADIUS = 10;
-  Position target;
-
-  map[player->pos.y][player->pos.x].visible = TRUE;
-  map[player->pos.y][player->pos.x].seen = TRUE;
-
-  for (y = player->pos.y - RADIUS; y < player->pos.y + RADIUS; y++)
-  { 
-    for (x = player->pos.x - RADIUS; x < player->pos.x + RADIUS; x++)
-    { 
-      target.y = y;
-      target.x = x;
-      distance = getDistance(player->pos, target);
-
-      if (distance < RADIUS)
-      { 
-        if (isInMap(y, x) && lineOfSight(player->pos, target))
-        { 
-          map[y][x].visible = TRUE;
-          map[y][x].seen = TRUE;
-        } 
-      } 
-    } 
-  }
-  //Entities
+void makeEntFOV(Entity* player){
   highestDist = 0;
   for(int i=0; i<sizeof(closestEnt) / sizeof(Entity*);i++){
     closestEnt[i] = NULL;
@@ -84,10 +58,39 @@ void makeFOV(Entity* player)
   }
 }
 
+void makeFOV(Entity* player)
+{ 
+  int y, x, distance;
+  
+  Position target;
+
+  map[player->pos.y][player->pos.x].visible = TRUE;
+  map[player->pos.y][player->pos.x].seen = TRUE;
+
+  for (y = player->pos.y - RADIUS; y < player->pos.y + RADIUS; y++)
+  { 
+    for (x = player->pos.x - RADIUS; x < player->pos.x + RADIUS; x++)
+    { 
+      target.y = y;
+      target.x = x;
+      distance = getDistance(player->pos, target);
+
+      if (distance < RADIUS)
+      { 
+        if (isInMap(y, x) && lineOfSight(player->pos, target))
+        { 
+          map[y][x].visible = TRUE;
+          map[y][x].seen = TRUE;
+        } 
+      } 
+    } 
+  }
+  makeEntFOV(player);
+}
+
 void clearFOV(Entity* player)
 { 
   int y, x;
-  int RADIUS = 10;
 
   for (y = player->pos.y - RADIUS; y < player->pos.y + RADIUS; y++)
   { 

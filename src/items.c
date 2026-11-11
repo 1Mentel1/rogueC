@@ -1,10 +1,5 @@
 #include <rogue.h>
 
-void set_as_gold(Item* item,int value){
-    item->coinGain=value;
-    item->entity->ch='G';
-}
-
 Item* createItem(Position start_pos, char name[], int type, int value){
     Item* newItem = calloc(1, sizeof(Item));
     Entity* newEntity = calloc(1, sizeof(Entity));
@@ -20,7 +15,14 @@ Item* createItem(Position start_pos, char name[], int type, int value){
 
     switch (type)
     {
-    case 0: set_as_gold(newItem,value); break;
+    case 0:
+        newItem->coinGain=value;
+        newEntity->ch='G';
+        break;
+    case 1:
+        newItem->hpHeal=value;
+        newEntity->ch='H';
+        break;
     default: break;
     }
 
@@ -28,10 +30,9 @@ Item* createItem(Position start_pos, char name[], int type, int value){
 }
 
 void useItem(Item* item){
-    player->stats.gold+= item->coinGain;
-    player->stats.hp+= item->hpHeal;
-    free(item->entity);
-    free(item);
+    player->pStats.gold+= item->coinGain;
+    player->stats.hp = clamp(item->hpHeal+player->stats.hp,0,player->stats.maxHp);
+    deleteFromEntityBuffer(item->entity);
 }
 
 void useItemFromBuffer(int buffer_id){

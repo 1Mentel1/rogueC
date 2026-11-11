@@ -15,9 +15,21 @@ Enemy* createEnemy(Position start_pos, char symbol, char name[])
   newEntity->seen = FALSE;
   newEntity->type = Type_Enemy;
   newEntity->parent = newEnemy;
+  newEnemy->stats.hp = 4;
+  newEnemy->stats.attack = 3;
+  newEnemy->stats.defence = 0;
+  newEnemy->xpReward = 3;
   //char c = num + '0'; num+=1;
   strcpy(newEntity->name, name);
   //strncat(newEntity->name, &c, 1);
   
   return newEnemy;
+}
+
+bool dealDamage(Enemy* enemy, int dmg){ //returns true if the enemy died from the attack
+  enemy->stats.hp -= dmg;
+  if(enemy->stats.hp<=0) {
+    return 1;
+  }
+  return 0;
 }

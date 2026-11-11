@@ -2,6 +2,8 @@
 
 int playerTarget = -1;
 int controlMode = 0;
+bool stopClear = FALSE;
+int queuedLvls = 0;
 
 
 Player* createPlayer(Position start_pos)
@@ -17,23 +19,36 @@ Player* createPlayer(Position start_pos)
   newEntity->parent = newPlayer;
   newEntity->type = Type_Player;
   
-  newPlayer->stats.level = 1;
-  newPlayer->stats.maxHp = 10;
-  newPlayer->stats.attack = 0;
-  newPlayer->stats.attackBase = 2;
+  newPlayer->stats.maxHp =  15;
+  newPlayer->stats.attack = 2;
   newPlayer->stats.defence = 0;
-  newPlayer->stats.hp = 10;
-  newPlayer->stats.gold = 0;
-  newPlayer->stats.xp = 0;
+  newPlayer->stats.hp = 15;
+
+  newPlayer->pStats.attackBase = 0;
+  newPlayer->pStats.defenceBase = 0;
+  newPlayer->pStats.level = 1;
+  newPlayer->pStats.gold = 0;
+  newPlayer->pStats.xp = 0;
   
   return newPlayer;
 }
 
 bool handleInput(int input) //returns whether an input was interpreted
 {
+  int x = controlMode;
+  if(queuedLvls > 0){
+    x = 2;
+    printMessage("You have leveled up! Pick an ability score to improve.",0);
+    char str[32];
+    int atk = player->pStats.attackBase+player->stats.attack;
+    int def = player->pStats.defenceBase+player->stats.defence;
+    sprintf(str,"  r: +ATK (%d -> %d)   t: +DEF (%d -> %d)  y: +Max HP (%d -> %d)",atk,atk+1,def,def+1,player->stats.maxHp,player->stats.maxHp+5);
+    printMessage(str,1);
+  }
+
   Position newPos = { player->entity->pos.y, player->entity->pos.x };
   
-  switch (controlMode)
+  switch (x)
   {
     case 0:
       switch(input)
@@ -57,6 +72,7 @@ bool handleInput(int input) //returns whether an input was interpreted
         case 'e':
           if(playerTarget != -1 && entityBuffer[playerTarget]->type==Type_Item){
             useItemFromBuffer(playerTarget);
+            makeEntFOV(player->entity);
           } else if (playerTarget != -1 && entityBuffer[playerTarget]->type==Type_Object){
             Object* obj = entityBuffer[playerTarget]->parent;
             objectAction(obj->actionId);
@@ -72,17 +88,36 @@ bool handleInput(int input) //returns whether an input was interpreted
     case 1:
       switch(input)
       {
-        case 'z':
+        case 'z':; //attack
+          Enemy* en = entityBuffer[playerTarget]->parent;
+          if(dealDamage(en,player->stats.attack+player->pStats.attackBase)){
+            char str[96];
+            giveXp(en->xpReward);
+            sprintf(str,"You have killed the %s and gained %dxp.",entityBuffer[playerTarget]->name,en->xpReward);
+            printMessage(str,0);
+            printMessage("",1);
+            deleteFromEntityBuffer(entityBuffer[playerTarget]);
+            stopClear=TRUE;
+            makeEntFOV(player->entity);
+            controlMode=0;
+          } else {
+            char str[96];
+            sprintf(str,"> You have attacked the %s and delt %d damage.",entityBuffer[playerTarget]->name,clamp((player->stats.attack + player->pStats.attackBase - en->stats.defence),0,INT_MAX));
+            printMessage(str,0);
+            sprintf(str,"The %s has attacked you and delt %d damage.",entityBuffer[playerTarget]->name,clamp(en->stats.attack - player->pStats.defenceBase - player->stats.defence,0,INT_MAX));
+            takeDamage(en->stats.attack);
+            printMessage(str,1);
+          }
           return TRUE;
           break;
-        case 'x':
+        case 'x': //ran away
           if(randRange(1,10)==1){
             controlMode=0;
-            char str[64] = "You have ran away from the ";
-            printMessage(strcat(str,entityBuffer[playerTarget]->name));
+            char str[64] = "> You have ran away from the ";
+            printMessage(strcat(str,entityBuffer[playerTarget]->name),0);
           } else {
-            char str[64] = "You have failed to run away from the ";
-            printMessage(strcat(str,entityBuffer[playerTarget]->name));
+            char str[64] = "> You have failed to run away from the ";
+            printMessage(strcat(str,entityBuffer[playerTarget]->name),0);
           }
           return TRUE;
           break;
@@ -90,7 +125,47 @@ bool handleInput(int input) //returns whether an input was interpreted
           break;
       }
       break;
-    
+    case 2:
+      switch(input){
+        case 'r': //increase attack
+          player->pStats.attackBase+=1;
+          drawHud();
+          queuedLvls-=1;
+          break;
+        case 't': //increase defence
+          player->pStats.defenceBase+=1;
+          drawHud();
+          queuedLvls-=1;
+          break;
+        case 'y': //increase defence
+          player->stats.maxHp+=5;
+          player->stats.hp+=5;
+          drawHud();
+          queuedLvls-=1;
+          break;
+        default:
+          break;
+      }
+      if(queuedLvls<=0){
+        playerTarget = -2;
+        printMessage("",1);
+        checkCollider();
+      }
+      break;
+    case 3:
+      if(input=='r'){
+        free(player->entity);
+        free(player);
+        player = NULL;
+        controlMode = 0;
+        resetStage();
+        playerTarget = -2;
+        stopClear = FALSE;
+      }
+      printMessage("You've died. Press \"r\" to restart the game form the begining.",0);
+      printMessage("",1);
+      printMessage("",2);
+      break;
     default:
       break;
   }
@@ -129,17 +204,41 @@ void checkCollider(){
   if(playerTarget==prevTarget){
     changedTarget = FALSE;
   }
-
-  if(playerTarget==-1){
-    printMessage("");
-  } else if(entityBuffer[playerTarget]->type==Type_Enemy) {
-    if(changedTarget){
-      controlMode=1;
-      char str[64] = "You are being attacked by a ";
-      printMessage(strcat(str,entityBuffer[playerTarget]->name));
+  if(!stopClear){
+    if(playerTarget==-1){
+      for(int i=0; i < 2; i++){printMessage("",i);}
+    } else if(entityBuffer[playerTarget]->type==Type_Enemy) {
+      if(changedTarget){
+        controlMode=1;
+        char str[64] = "You are being attacked by a ";
+        printMessage(strcat(str,entityBuffer[playerTarget]->name),0);
+      }
+    } else {
+      char str[64] = "You are standing on a ";
+      printMessage(strcat(str,entityBuffer[playerTarget]->name),0);
     }
   } else {
-    char str[64] = "You are standing on a ";
-    printMessage(strcat(str,entityBuffer[playerTarget]->name));
+    stopClear = FALSE;
+  }
+}
+
+int getLevelXp(int level){
+  return (2.5*level*level)-(2.5*level)+10;
+}
+
+void giveXp(int amount){
+  player->pStats.xp+=amount;
+  while(player->pStats.xp >= getLevelXp(player->pStats.level)){
+    player->pStats.xp -= getLevelXp(player->pStats.level);
+    queuedLvls+=1;
+    player->pStats.level +=1;
+  }
+}
+
+void takeDamage(int amount){
+  player->stats.hp-= (amount - player->pStats.defenceBase - player->stats.defence);
+  if(player->stats.hp <= 0){
+    controlMode = 3;
+    printMessage("You've died. Press \"r\" to restart the game form the begining.",2);
   }
 }

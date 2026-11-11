@@ -32,7 +32,7 @@ bool isInCircle(int y, int x, int c_y, int c_x, int rad){
     return ((x-c_x)*(x-c_x)+(y-c_y)*(y-c_y)) < rad*rad;
 }
 
-char* intToStr(int num, char* returnStr){ //Based 
+char* intToStr(int num, char* returnStr){
     char* ptr = returnStr, *ptr1 = returnStr, tmp_char;
     int tmp_num;
 
@@ -53,4 +53,13 @@ char* intToStr(int num, char* returnStr){ //Based
         *ptr1++ = tmp_char;
     }
     return returnStr;
+}
+
+int clamp(int value, int min, int max){
+    if(value < min){
+        return min;
+    } else if(value > max){
+        return max;
+    }
+    return value;
 }

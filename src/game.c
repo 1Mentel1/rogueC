@@ -94,3 +94,16 @@ void resetStage(){
   makeFOV(player->entity);
   drawEverything();
 }
+
+void deleteFromEntityBuffer(Entity* ent){
+  for(int i=0; i<sizeof(entityBuffer) / sizeof(Entity*);i++){ 
+    if(ent==entityBuffer[i]){
+      if(entityBuffer[i]->parent != NULL){
+        free(entityBuffer[i]->parent);
+      }
+      free(entityBuffer[i]);
+      entityBuffer[i] = NULL;
+      break;
+    }
+  }
+}

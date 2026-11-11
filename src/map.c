@@ -55,23 +55,41 @@ void genExit(Room* rooms,int n){
   map[ent->pos.y][ent->pos.x].protected = TRUE;
   if(map[ent->pos.y][ent->pos.x].protected){
     char str[12];
-    printMessage(intToStr(ent->pos.x,str));
+    printMessage(intToStr(ent->pos.x,str),0);
   }
 }
 
+Position getRandomOpenTile(Room* rooms, int n){
+  int a = randRange(1,n-1);
+  Position pos = {randRange(rooms[a].pos.y,rooms[a].pos.y+rooms[a].height-1),randRange(rooms[a].pos.x,rooms[a].pos.x+rooms[a].width-1)};
+  return pos;
+}
+
 void spawnEnemies(Room* rooms,int n,int count){
-  int a;
   Position randPos = {0,0};
   for(int i = 0; i < count; i++){
     while(TRUE){
-      a = randRange(1,n-1);
-      randPos.x = randRange(rooms[a].pos.x,rooms[a].pos.x+rooms[a].width-1);
-      randPos.y = randRange(rooms[a].pos.y,rooms[a].pos.y+rooms[a].height-1);
+      randPos = getRandomOpenTile(rooms, n);
       if(!(exitPos.x == randPos.x && exitPos.x == randPos.y) && !isInCircle(randPos.y,randPos.x,rooms[0].center.y,rooms[0].center.x,10)){
-        //if(map != NULL && !(map[randPos.x][randPos.y].protected)){
-          addToEntityBuffer(createEnemy(randPos,'r',"rat")->entity);
-        //}
-        
+        addToEntityBuffer(createEnemy(randPos,'r',"rat")->entity);
+        break;
+      }
+    }
+  }
+}
+
+void spawnLoot(Room* rooms,int n,int count){
+  Position randPos = {0,0};
+  for(int i = 0; i < count; i++){
+    while(TRUE){
+      randPos = getRandomOpenTile(rooms, n);
+      if(!(exitPos.x == randPos.x && exitPos.x == randPos.y) && !isInCircle(randPos.y,randPos.x,rooms[0].center.y,rooms[0].center.x,5)){
+        int r = randRange(1,4);
+        if(r == 1){
+          addToEntityBuffer(createItem(randPos, "healing potion", 1, 3)->entity);
+        } else {
+          addToEntityBuffer(createItem(randPos, "pile of gold", 0, randRange(5,20))->entity);
+        }
         break;
       }
     }
@@ -94,18 +112,15 @@ Position setupMap(void)
     addRoomToMap(rooms[i]);
 
     if (i > 0){
-      //addToEntityBuffer(createEnemy(rooms[i].center, 'r', "rat")->entity);
-      addToEntityBuffer(createItem(rooms[i].pos, "pile of gold", 0, randRange(5,20))->entity);
-    }
-
-    if (i > 0){
        connectRoomCenters(rooms[i-1].center, rooms[i].center);
     }
   }
 
   start_pos.y = rooms[0].center.y;
   start_pos.x = rooms[0].center.x;
+  
   genExit(rooms,n_rooms);
+  spawnLoot(rooms,n_rooms,randRange(10,15));
   spawnEnemies(rooms,n_rooms,randRange(5,8));
 
   free(rooms);

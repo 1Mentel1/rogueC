@@ -1,6 +1,6 @@
 #include <rogue.h>
 
-char msg[64] = "";
+char msg[3][64] = {"","",""};
 
 void drawMap(void)
 { 
@@ -50,17 +50,20 @@ void drawEverything(void)
 
   drawPlayer();
   drawHud();
-  mvprintw(MAP_HEIGHT+1, 1, msg);
+  //mvprintw(MAP_HEIGHT+1, 1, msg[0]);
+  for(int i = 0; i < 3; i++){
+    mvprintw(MAP_HEIGHT+1+i, 1, msg[i]);
+  }
 }
 
 void drawHud(void){
   int r = 1;
-  mvprintw(r, MAP_WIDTH+1, "LEVEL: %d",player->stats.level); r+=1;
+  mvprintw(r, MAP_WIDTH+1, "LEVEL: %d",player->pStats.level); r+=1;
   mvprintw(r, MAP_WIDTH+1, "HP: %d/%d",player->stats.hp,player->stats.maxHp); r+=1;
-  mvprintw(r, MAP_WIDTH+1, "ATK: %d",player->stats.attack); r+=1;
-  mvprintw(r, MAP_WIDTH+1, "DEF: %d",player->stats.defence); r+=1;
-  mvprintw(r, MAP_WIDTH+1, "GOLD: %d",player->stats.gold); r+=1;
-  mvprintw(r, MAP_WIDTH+1, "XP: %d/%d",player->stats.xp,xpReq[player->stats.level-1]); r+=1;
+  mvprintw(r, MAP_WIDTH+1, "ATK: %d",player->stats.attack+player->pStats.attackBase); r+=1;
+  mvprintw(r, MAP_WIDTH+1, "DEF: %d",player->stats.defence+player->pStats.defenceBase); r+=1;
+  mvprintw(r, MAP_WIDTH+1, "GOLD: %d",player->pStats.gold); r+=1;
+  mvprintw(r, MAP_WIDTH+1, "XP: %d/%d",player->pStats.xp,getLevelXp(player->pStats.level)); r+=1;
   r+=1;
   mvprintw(r, MAP_WIDTH+1, "Player sees:"); r+=1;
   for(int j=0; j<sizeof(closestEnt) / sizeof(Entity*);j++){
@@ -72,7 +75,7 @@ void drawHud(void){
   }
 }
 
-void printMessage(char newMsg[])
+void printMessage(char newMsg[],int line)
 {
-  strcpy(msg, newMsg);
+  strcpy(msg[line], newMsg);
 }

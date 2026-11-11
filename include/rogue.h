@@ -7,6 +7,8 @@
 #include <math.h>
 #include <string.h>
 
+#define INT_MAX 2147483647
+
 //Colors
 #define VISIBLE_COLOR 1
 #define SEEN_COLOR 2
@@ -41,16 +43,21 @@ typedef struct
 
 typedef struct
 {
-  int level;
   int hp;
   int maxHp;
-  int attackBase;
   int attack;
-  int defenceBase;
   int defence;
+} EntityStatistics;
+
+typedef struct
+{
+  int attackBase;
+  int defenceBase;
+  int level;
   int gold;
   int xp;
-} EntityStatistics;
+} PlayerStatistics;
+
 
 typedef struct
 {
@@ -78,12 +85,14 @@ typedef struct
 {
   Entity* entity;
   EntityStatistics stats;
+  PlayerStatistics pStats;
 } Player;
 
 typedef struct 
 {
   Entity* entity;
   EntityStatistics stats;
+  int xpReward;
 } Enemy;
 
 typedef struct
@@ -105,7 +114,7 @@ void drawEntity(Entity* entity);
 void drawEverything(void);
 void drawPlayer(void);
 void drawHud(void);
-void printMessage(char newMsg[]);
+void printMessage(char newMsg[],int line);
 
 //game
 bool cursesSetup(void);
@@ -115,6 +124,7 @@ void exitGame(void);
 void resetStage(void);
 void cleanMem(void);
 bool addToEntityBuffer(Entity* ent);
+void deleteFromEntityBuffer(Entity* ent);
 
 //map
 Tile** createMapTiles(void);
@@ -124,6 +134,9 @@ void objectAction(int id);
 void freeMap(void);
 
 //player
+void takeDamage(int amount);
+int getLevelXp(int level);
+void giveXp(int amount);
 Player* createPlayer(Position start_pos);
 bool handleInput(int input);
 void movePlayer(Position newPos);
@@ -136,10 +149,12 @@ void connectRoomCenters(Position centerOne, Position centerTwo);
 
 //fov
 void makeFOV(Entity* player);
+void makeEntFOV(Entity* player);
 void clearFOV(Entity* player);
 bool lineOfSight(Position origin, Position target);
 
 //helpers
+int clamp(int value, int min, int max);
 int getDistance(Position origin, Position target);
 int getManhDistance(Position origin, Position target);
 int getSign(int a);
@@ -150,6 +165,7 @@ char* intToStr(int num, char* returnStr);
 
 //enemy
 Enemy* createEnemy(Position start_pos, char symbol, char name[]);
+bool dealDamage(Enemy* enemy, int dmg);
 
 //item
 Item* createItem(Position start_pos, char name[], int type, int value);
