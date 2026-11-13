@@ -16,7 +16,6 @@ Tile** createMapTiles(void)
         tiles[y][x].transparent = FALSE;
         tiles[y][x].visible = FALSE;
         tiles[y][x].seen = FALSE;
-        tiles[y][x].protected = FALSE;
     }
   } 
 
@@ -52,11 +51,6 @@ void genExit(Room* rooms,int n){
   exitPos = rooms[maxId].center;
   Entity* ent = createExit(rooms[maxId].center)->entity;
   addToEntityBuffer(ent);
-  map[ent->pos.y][ent->pos.x].protected = TRUE;
-  if(map[ent->pos.y][ent->pos.x].protected){
-    char str[12];
-    printMessage(intToStr(ent->pos.x,str),0);
-  }
 }
 
 Position getRandomOpenTile(Room* rooms, int n){
@@ -141,6 +135,7 @@ void objectAction(int id){
   switch (id)
   {
   case 0:
+    currentFloor+=1;
     resetStage();
     break;
   default:

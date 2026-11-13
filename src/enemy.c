@@ -27,7 +27,7 @@ Enemy* createEnemy(Position start_pos, char symbol, char name[])
 }
 
 bool dealDamage(Enemy* enemy, int dmg){ //returns true if the enemy died from the attack
-  enemy->stats.hp -= dmg;
+  enemy->stats.hp -= dmg- (enemy->stats.defence);
   if(enemy->stats.hp<=0) {
     return 1;
   }

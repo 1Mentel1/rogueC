@@ -105,7 +105,7 @@ bool handleInput(int input) //returns whether an input was interpreted
             sprintf(str,"> You have attacked the %s and delt %d damage.",entityBuffer[playerTarget]->name,clamp((player->stats.attack + player->pStats.attackBase - en->stats.defence),0,INT_MAX));
             printMessage(str,0);
             sprintf(str,"The %s has attacked you and delt %d damage.",entityBuffer[playerTarget]->name,clamp(en->stats.attack - player->pStats.defenceBase - player->stats.defence,0,INT_MAX));
-            takeDamage(en->stats.attack);
+            takeDamage(en->stats.attack,entityBuffer[playerTarget]->name);
             printMessage(str,1);
           }
           return TRUE;
@@ -158,13 +158,14 @@ bool handleInput(int input) //returns whether an input was interpreted
         free(player);
         player = NULL;
         controlMode = 0;
+        currentFloor = 1;
         resetStage();
+        printMessage("",2);
         playerTarget = -2;
         stopClear = FALSE;
       }
-      printMessage("You've died. Press \"r\" to restart the game form the begining.",0);
+      printMessage("",0);
       printMessage("",1);
-      printMessage("",2);
       break;
     default:
       break;
@@ -235,10 +236,18 @@ void giveXp(int amount){
   }
 }
 
-void takeDamage(int amount){
+void takeDamage(int amount, char *killer){
   player->stats.hp-= (amount - player->pStats.defenceBase - player->stats.defence);
   if(player->stats.hp <= 0){
     controlMode = 3;
-    printMessage("You've died. Press \"r\" to restart the game form the begining.",2);
+    if(killer != NULL){
+      char str[128];
+      //char name[40];
+      //strcpy(name,killer);
+      sprintf(str,"You've been killed by the %s! Press \"r\" to restart the game form the begining.",killer);
+      printMessage(str,2);
+    } else {
+      printMessage("You've died. Press \"r\" to restart the game form the begining.",2);
+    }
   }
 }

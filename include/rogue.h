@@ -38,7 +38,6 @@ typedef struct
   bool transparent;
   bool visible;
   bool seen;
-  bool protected; //If true items and enemies can't generate on this tile.
 } Tile;
 
 typedef struct
@@ -134,7 +133,7 @@ void objectAction(int id);
 void freeMap(void);
 
 //player
-void takeDamage(int amount);
+void takeDamage(int amount, char *killer);
 int getLevelXp(int level);
 void giveXp(int amount);
 Player* createPlayer(Position start_pos);
@@ -174,9 +173,9 @@ void useItemFromBuffer(int buffer_id);
 // externals
 extern const int MAP_HEIGHT;
 extern const int MAP_WIDTH;
+extern int currentFloor;
 extern Player* player;
 extern Entity* entityBuffer[64];
-extern int xpReq[];
 extern Tile** map;
 extern Entity* closestEnt[8];
 

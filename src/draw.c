@@ -1,6 +1,6 @@
 #include <rogue.h>
 
-char msg[3][64] = {"","",""};
+char msg[3][128] = {"","",""};
 
 void drawMap(void)
 { 
@@ -57,7 +57,8 @@ void drawEverything(void)
 }
 
 void drawHud(void){
-  int r = 1;
+  mvprintw(0, MAP_WIDTH+1, "= FLOOR %d =",currentFloor);
+  int r = 2;
   mvprintw(r, MAP_WIDTH+1, "LEVEL: %d",player->pStats.level); r+=1;
   mvprintw(r, MAP_WIDTH+1, "HP: %d/%d",player->stats.hp,player->stats.maxHp); r+=1;
   mvprintw(r, MAP_WIDTH+1, "ATK: %d",player->stats.attack+player->pStats.attackBase); r+=1;

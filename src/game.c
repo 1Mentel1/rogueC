@@ -46,8 +46,7 @@ void gameLoop(void)
 
   while(ch = getch())
   { 
-    if (ch == 'q') { break;} 
-    if (ch == '\t') {resetStage();}
+    if (ch == '\t') { break;} 
 
     if(handleInput(ch)){
       checkCollider();
