@@ -1,7 +1,7 @@
 #include <rogue.h>
 
 bool cursesSetup(void)
-{ 
+{
   initscr();
   noecho();
   curs_set(0);
@@ -28,58 +28,70 @@ void setup(){
   Position start_pos;
   cursesSetup();
   srand(time(NULL));
-  
+
   map = createMapTiles();
   start_pos = setupMap();
-  if(player == NULL){
+  if (player == NULL){
     player = createPlayer(start_pos);
   } else {
-    player->entity->pos=start_pos;
+    player->entity->pos = start_pos;
+  }
+}
+
+void handleEnemies(void){
+  bool attackingPlayer = FALSE;
+  for (int i = 0; i < (sizeof(entityBuffer) / sizeof(Entity *)); i++)
+  {
+    if (entityBuffer[i] != NULL && entityBuffer[i]->type == Type_Enemy && getManhDistance(entityBuffer[i]->pos, player->entity->pos) < 10 && (attackingPlayer == FALSE || getManhDistance(entityBuffer[i]->pos, player->entity->pos) > 1))
+    {
+      if (moveEnemy(entityBuffer[i]->parent))
+        attackingPlayer = TRUE;
+    }
   }
 }
 
 void gameLoop(void)
-{ 
+{
   int ch;
   makeFOV(player->entity);
   drawEverything();
 
-  while(ch = getch())
-  { 
-    if (ch == '\t') { break;} 
+  while (ch = getch()){
+    if (ch == '\t'){break;}
 
-    if(handleInput(ch)){
+    if (handleInput(ch)){
+      handleEnemies();
       checkCollider();
     }
     drawEverything();
-  } 
+  }
 }
 
-void exitGame(void)
-{ 
+void exitGame(void){
   endwin();
   free(player->entity);
   free(player);
   cleanMem();
-  
 }
 
-bool addToEntityBuffer(Entity* ent){
+bool addToEntityBuffer(Entity *ent){
   int i = 0;
-  while(i <= sizeof(entityBuffer)/sizeof(Entity*)){
-    if(entityBuffer[i]==NULL){
-      entityBuffer[i]=ent;
+  while (i <= sizeof(entityBuffer) / sizeof(Entity *)){
+    if (entityBuffer[i] == NULL){
+      entityBuffer[i] = ent;
       return 1;
     }
-    i+=1;
+    i += 1;
   }
   return 0;
 }
 
 void cleanMem(void){
-  for(int i=0; i<sizeof(entityBuffer) / sizeof(Entity*);i++){
-    if(entityBuffer[i] != NULL){
-      if(entityBuffer[i]->parent != NULL){free(entityBuffer[i]->parent);}
+  for (int i = 0; i < sizeof(entityBuffer) / sizeof(Entity *); i++){
+    if (entityBuffer[i] != NULL){
+      if (entityBuffer[i]->parent != NULL){
+        free(entityBuffer[i]->parent);
+      }
       free(entityBuffer[i]);
       entityBuffer[i] = NULL;
     }
@@ -88,16 +100,16 @@ void cleanMem(void){
 }
 
 void resetStage(){
-  cleanMem(); 
+  cleanMem();
   setup();
   makeFOV(player->entity);
   drawEverything();
 }
 
-void deleteFromEntityBuffer(Entity* ent){
-  for(int i=0; i<sizeof(entityBuffer) / sizeof(Entity*);i++){ 
-    if(ent==entityBuffer[i]){
-      if(entityBuffer[i]->parent != NULL){
+void deleteFromEntityBuffer(Entity *ent){
+  for (int i = 0; i < sizeof(entityBuffer) / sizeof(Entity *); i++){
+    if (ent == entityBuffer[i]){
+      if (entityBuffer[i]->parent != NULL){
         free(entityBuffer[i]->parent);
       }
       free(entityBuffer[i]);

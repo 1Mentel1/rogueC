@@ -1,11 +1,11 @@
 #include <rogue.h>
 
-//int num = 0;
+// int num = 0;
 
-Enemy* createEnemy(Position start_pos, char symbol, char name[])
+Enemy *createEnemy(Position start_pos, char symbol, char name[])
 {
-  Enemy* newEnemy = calloc(1, sizeof(Enemy));
-  Entity* newEntity = calloc(1, sizeof(Entity));
+  Enemy *newEnemy = calloc(1, sizeof(Enemy));
+  Entity *newEntity = calloc(1, sizeof(Entity));
   newEnemy->entity = newEntity;
   newEntity->pos.y = start_pos.y;
   newEntity->pos.x = start_pos.x;
@@ -19,17 +19,41 @@ Enemy* createEnemy(Position start_pos, char symbol, char name[])
   newEnemy->stats.attack = 3;
   newEnemy->stats.defence = 0;
   newEnemy->xpReward = 3;
-  //char c = num + '0'; num+=1;
+  // char c = num + '0'; num+=1;
   strcpy(newEntity->name, name);
-  //strncat(newEntity->name, &c, 1);
-  
+  // strncat(newEntity->name, &c, 1);
+
   return newEnemy;
 }
 
-bool dealDamage(Enemy* enemy, int dmg){ //returns true if the enemy died from the attack
-  enemy->stats.hp -= dmg- (enemy->stats.defence);
-  if(enemy->stats.hp<=0) {
+bool dealDamage(Enemy *enemy, int dmg)
+{ // returns true if the enemy died from the attack
+  enemy->stats.hp -= dmg - (enemy->stats.defence);
+  if (enemy->stats.hp <= 0)
+  {
     return 1;
   }
   return 0;
+}
+
+bool moveEnemy(Enemy *enemy)
+{ // Returns whether the player was reached
+  Position playerPos = player->entity->pos;
+  Position enemyPos = enemy->entity->pos;
+  if (playerPos.x == enemyPos.x && playerPos.y == enemyPos.y){return TRUE;}
+  bool canX = map[enemyPos.y][enemyPos.x + getSign(playerPos.x - enemyPos.x)].walkable == TRUE;
+  bool canY = map[enemyPos.y + getSign(playerPos.y - enemyPos.y)][enemyPos.x].walkable == TRUE;
+  
+  if ((canX && !canY) || (abs(playerPos.x - enemyPos.x) >= abs(playerPos.y - enemyPos.y) && canX))
+  {
+    enemy->entity->pos.x += getSign(playerPos.x - enemyPos.x);
+  }
+  else if (canY)
+  {
+    enemy->entity->pos.y += getSign(playerPos.y - enemyPos.y);
+  }
+
+  if (playerPos.x == enemy->entity->pos.x && playerPos.y == enemy->entity->pos.y){return TRUE;}
+
+  return FALSE;
 }
