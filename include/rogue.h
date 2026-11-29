@@ -41,11 +41,22 @@ typedef struct
 
 typedef struct
 {
-  int hp;
   int maxHp;
   int attack;
   int defence;
+  int hp;
 } EntityStatistics;
+
+typedef struct 
+{
+  char ch;
+  char name[16];
+  int maxHp;
+  int attack;
+  int defence;
+  int xpReward;
+  int cost; //Cost of spawning the enemy
+} EnemyIni;
 
 typedef struct
 {
@@ -90,12 +101,14 @@ typedef struct
   Entity *entity;
   EntityStatistics stats;
   int xpReward;
+  int stun;
+  bool active;
 } Enemy;
 
 typedef struct
 {
   Entity *entity;
-  int hpHeal;
+  int hpHeal; //Precentage of maxHp healed
   int coinGain;
 } Item;
 
@@ -161,7 +174,8 @@ bool isInCircle(int y, int x, int c_y, int c_x, int rad);
 char *intToStr(int num, char *returnStr);
 
 // enemy
-Enemy *createEnemy(Position start_pos, char symbol, char name[]);
+Enemy *createEnemy(Position start_pos, EnemyIni *ini);
+int getAvailableEnemyTypes();
 bool moveEnemy(Enemy *enemy);
 bool dealDamage(Enemy *enemy, int dmg);
 
@@ -177,5 +191,6 @@ extern Player *player;
 extern Entity *entityBuffer[64];
 extern Tile **map;
 extern Entity *closestEnt[8];
+extern EnemyIni enemyTypes[7];
 
 #endif

@@ -57,7 +57,7 @@ bool handleInput(int input) // returns whether an input was interpreted
     char str[32];
     int atk = player->pStats.attackBase + player->stats.attack;
     int def = player->pStats.defenceBase + player->stats.defence;
-    sprintf(str, "  r: +ATK (%d -> %d)   t: +DEF (%d -> %d)  y: +Max HP (%d -> %d)", atk, atk + 1, def, def + 1, player->stats.maxHp, player->stats.maxHp + 5);
+    sprintf(str, "  r: +ATK (%d -> %d)   t: +DEF (%d -> %d)  y: +Max HP (%d -> %d)", atk, atk + 1, def, def + 1, player->stats.maxHp, player->stats.maxHp + 10);
     printMessage(str, 1);
     printMessage("", 2);
   }
@@ -104,11 +104,11 @@ bool handleInput(int input) // returns whether an input was interpreted
     }
     break;
 
-  case 1:
+  case 1:;
+    Enemy *en = entityBuffer[playerTarget]->parent;
     switch (input)
     {
-    case 'z':; // attack
-      Enemy *en = entityBuffer[playerTarget]->parent;
+    case 'z': // attack
       if (dealDamage(en, player->stats.attack + player->pStats.attackBase))
       {
         char str[96];
@@ -136,15 +136,15 @@ bool handleInput(int input) // returns whether an input was interpreted
       }
       break;
     case 'x': // ran away
-      if (randRange(1, 4) == 1)
+      if (randRange(1, 2) == 1)
       {
         controlMode = 0;
         char str[64] = "> You have ran away from the ";
         printMessage(strcat(str, entityBuffer[playerTarget]->name), 0);
+        en->stun = 5;
       }
       else
       {
-        Enemy *en = entityBuffer[playerTarget]->parent;
         char str[96] = "> You have failed to run away from the ";
         printMessage(strcat(str, entityBuffer[playerTarget]->name), 0);
         sprintf(str, "The %s has attacked you and delt %d damage.", entityBuffer[playerTarget]->name, clamp(en->stats.attack - player->pStats.defenceBase - player->stats.defence, 0, INT_MAX));
@@ -171,8 +171,8 @@ bool handleInput(int input) // returns whether an input was interpreted
       queuedLvls -= 1;
       break;
     case 'y': // increase defence
-      player->stats.maxHp += 5;
-      player->stats.hp += 5;
+      player->stats.maxHp += 10;
+      player->stats.hp += 10;
       drawHud();
       queuedLvls -= 1;
       break;

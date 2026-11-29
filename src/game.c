@@ -42,10 +42,21 @@ void handleEnemies(void){
   bool attackingPlayer = FALSE;
   for (int i = 0; i < (sizeof(entityBuffer) / sizeof(Entity *)); i++)
   {
-    if (entityBuffer[i] != NULL && entityBuffer[i]->type == Type_Enemy && getManhDistance(entityBuffer[i]->pos, player->entity->pos) < 10 && (attackingPlayer == FALSE || getManhDistance(entityBuffer[i]->pos, player->entity->pos) > 1))
+    if (entityBuffer[i] != NULL && entityBuffer[i]->type == Type_Enemy)
     {
-      if (moveEnemy(entityBuffer[i]->parent))
-        attackingPlayer = TRUE;
+      Enemy *en = entityBuffer[i]->parent;
+      en->stun -= 1;
+
+      if(getManhDistance(entityBuffer[i]->pos, player->entity->pos) < 10
+       && en->stun <= 0
+       && (en->active || lineOfSight(player->entity->pos,entityBuffer[i]->pos))
+       && (attackingPlayer == FALSE || getManhDistance(entityBuffer[i]->pos, player->entity->pos) > 1)
+      )
+      {
+        en->active = TRUE;
+        if (moveEnemy(entityBuffer[i]->parent)){attackingPlayer = TRUE;}
+      }
+      
     }
   }
 }

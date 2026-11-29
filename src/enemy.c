@@ -1,29 +1,51 @@
 #include <rogue.h>
 
+EnemyIni enemyTypes[7] = {
+  (EnemyIni){.ch = 'r', .name="rat", .maxHp = 4, .attack = 2, .defence = 0, .xpReward = 3, .cost = 1},
+  (EnemyIni){.ch = 's', .name="slime", .maxHp = 6, .attack = 3, .defence = 0, .xpReward = 5, .cost = 1},
+  (EnemyIni){.ch = 'z', .name="zombie", .maxHp = 8, .attack = 5, .defence = 1, .xpReward = 12, .cost = 3},
+  (EnemyIni){.ch = 'w', .name="wolf", .maxHp = 6, .attack = 7, .defence = 0, .xpReward = 20, .cost = 5},
+  (EnemyIni){.ch = 'o', .name="orc", .maxHp = 12, .attack = 6, .defence = 2, .xpReward = 45, .cost = 10},
+};
+
+int enemyTypeLevels[7] = {1,2,4,5,8};
+
 // int num = 0;
 
-Enemy *createEnemy(Position start_pos, char symbol, char name[])
+Enemy *createEnemy(Position start_pos, EnemyIni *ini)
 {
   Enemy *newEnemy = calloc(1, sizeof(Enemy));
   Entity *newEntity = calloc(1, sizeof(Entity));
   newEnemy->entity = newEntity;
   newEntity->pos.y = start_pos.y;
   newEntity->pos.x = start_pos.x;
-  newEntity->ch = symbol;
+  newEntity->ch = ini->ch;
   newEntity->color = COLOR_PAIR(ENEMY_COLOR);
   newEntity->visible = FALSE;
   newEntity->seen = FALSE;
   newEntity->type = Type_Enemy;
   newEntity->parent = newEnemy;
-  newEnemy->stats.hp = 4;
-  newEnemy->stats.attack = 3;
-  newEnemy->stats.defence = 0;
-  newEnemy->xpReward = 3;
+  newEnemy->stats.hp = ini->maxHp;
+  newEnemy->stats.attack = ini->attack;
+  newEnemy->stats.defence = ini->defence;
+  newEnemy->xpReward = ini->xpReward;
   // char c = num + '0'; num+=1;
-  strcpy(newEntity->name, name);
+  strcpy(newEntity->name, ini->name);
   // strncat(newEntity->name, &c, 1);
 
   return newEnemy;
+}
+
+int getAvailableEnemyTypes(){
+  int maxRand = -1;
+  for(int i=0;i<sizeof(enemyTypeLevels)/sizeof(int);i++){
+    if(&enemyTypeLevels[i] != NULL && enemyTypeLevels[i] <= currentFloor){
+      maxRand++;
+    } else {
+      break;
+    }
+  }
+  return maxRand;
 }
 
 bool dealDamage(Enemy *enemy, int dmg)

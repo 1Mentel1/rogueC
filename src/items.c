@@ -31,7 +31,7 @@ Item* createItem(Position start_pos, char name[], int type, int value){
 
 void useItem(Item* item){
     player->pStats.gold+= item->coinGain;
-    player->stats.hp = clamp(item->hpHeal+player->stats.hp,0,player->stats.maxHp);
+    player->stats.hp = clamp((player->stats.maxHp*item->hpHeal/100)+player->stats.hp,0,player->stats.maxHp);
     deleteFromEntityBuffer(item->entity);
 }
 

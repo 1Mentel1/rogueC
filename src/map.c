@@ -59,13 +59,21 @@ Position getRandomOpenTile(Room* rooms, int n){
   return pos;
 }
 
-void spawnEnemies(Room* rooms,int n,int count){
+void spawnEnemies(Room* rooms,int n, int budget,int maxCount){
   Position randPos = {0,0};
-  for(int i = 0; i < count; i++){
+  int id = 0;
+  int rand = 0;
+  int stopCost = budget;
+  int maxRand = getAvailableEnemyTypes();
+  while(stopCost > 0 && id < maxCount){
     while(TRUE){
       randPos = getRandomOpenTile(rooms, n);
       if(!(exitPos.x == randPos.x && exitPos.x == randPos.y) && !isInCircle(randPos.y,randPos.x,rooms[0].center.y,rooms[0].center.x,10)){
-        addToEntityBuffer(createEnemy(randPos,'r',"rat")->entity);
+        rand = randRange(0,maxRand);
+        addToEntityBuffer(createEnemy(randPos,&enemyTypes[rand])->entity);
+        stopCost -= enemyTypes[rand].cost;
+        id++;
+        //addToEntityBuffer(createEnemy(randPos,&enemyTypes[1])->entity);
         break;
       }
     }
@@ -80,7 +88,7 @@ void spawnLoot(Room* rooms,int n,int count){
       if(!(exitPos.x == randPos.x && exitPos.x == randPos.y) && !isInCircle(randPos.y,randPos.x,rooms[0].center.y,rooms[0].center.x,5)){
         int r = randRange(1,4);
         if(r == 1){
-          addToEntityBuffer(createItem(randPos, "healing potion", 1, 3)->entity);
+          addToEntityBuffer(createItem(randPos, "healing potion s", 1, 20)->entity);
         } else {
           addToEntityBuffer(createItem(randPos, "pile of gold", 0, randRange(5,20))->entity);
         }
@@ -115,7 +123,7 @@ Position setupMap(void)
   
   genExit(rooms,n_rooms);
   spawnLoot(rooms,n_rooms,randRange(10,15));
-  spawnEnemies(rooms,n_rooms,randRange(5,8));
+  spawnEnemies(rooms,n_rooms, 10+(4*currentFloor), clamp((randRange(5,8)+currentFloor),0,20) );
 
   free(rooms);
 
