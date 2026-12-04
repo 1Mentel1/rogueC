@@ -191,6 +191,5 @@ extern Player *player;
 extern Entity *entityBuffer[64];
 extern Tile **map;
 extern Entity *closestEnt[8];
-extern EnemyIni enemyTypes[7];
 
 #endif

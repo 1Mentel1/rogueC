@@ -189,6 +189,7 @@ bool handleInput(int input) // returns whether an input was interpreted
   case 3:
     if (input == 'r')
     {
+      
       free(player->entity);
       free(player);
       player = NULL;

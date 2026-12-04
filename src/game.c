@@ -18,7 +18,7 @@ bool cursesSetup(void)
     init_pair(SEEN_ENTITY, COLOR_MAGENTA, COLOR_BLACK);
     return 1;
   } else {
-    mvprintw(20, 50, "Your system doesn't support color. Can't start game!");
+    mvprintw(20, 50, "Error: This system doesn't support color.");
     getch();
     return 0;
   }

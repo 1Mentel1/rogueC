@@ -3,6 +3,16 @@
 Position maxRoomSize = {8,15};
 Position exitPos = {0,0};
 
+EnemyIni enemyTypes[7] = {
+  (EnemyIni){.ch = 'r', .name="rat", .maxHp = 4, .attack = 2, .defence = 0, .xpReward = 3, .cost = 1},
+  (EnemyIni){.ch = 's', .name="slime", .maxHp = 6, .attack = 3, .defence = 0, .xpReward = 5, .cost = 1},
+  (EnemyIni){.ch = 'z', .name="zombie", .maxHp = 8, .attack = 5, .defence = 1, .xpReward = 12, .cost = 3},
+  (EnemyIni){.ch = 'w', .name="wolf", .maxHp = 6, .attack = 7, .defence = 0, .xpReward = 20, .cost = 5},
+  (EnemyIni){.ch = 'o', .name="orc", .maxHp = 12, .attack = 6, .defence = 2, .xpReward = 45, .cost = 10},
+};
+
+int enemyTypeLevels[7] = {1,2,4,5,8};
+
 Tile** createMapTiles(void)
 { 
   Tile** tiles = calloc(MAP_HEIGHT, sizeof(Tile*));
@@ -36,6 +46,8 @@ Object* createExit(Position start_pos){
   newEntity->type = Type_Object;
   newEntity->parent = newObject;
   newObject->actionId = 0;
+
+  return newObject;
 } 
 
 void genExit(Room* rooms,int n){
@@ -59,40 +71,45 @@ Position getRandomOpenTile(Room* rooms, int n){
   return pos;
 }
 
+int getAvailableEnemyTypes(){
+  int maxRand = -1;
+  for(int i=0;i<sizeof(enemyTypeLevels)/sizeof(int);i++){
+    if(&enemyTypeLevels[i] != NULL && enemyTypeLevels[i] <= currentFloor){
+      maxRand++;
+    } else {
+      break;
+    }
+  }
+  return maxRand;
+}
+
 void spawnEnemies(Room* rooms,int n, int budget,int maxCount){
   Position randPos = {0,0};
   int id = 0;
   int rand = 0;
-  int stopCost = budget;
   int maxRand = getAvailableEnemyTypes();
-  while(stopCost > 0 && id < maxCount){
-    while(TRUE){
-      randPos = getRandomOpenTile(rooms, n);
-      if(!(exitPos.x == randPos.x && exitPos.x == randPos.y) && !isInCircle(randPos.y,randPos.x,rooms[0].center.y,rooms[0].center.x,10)){
-        rand = randRange(0,maxRand);
-        addToEntityBuffer(createEnemy(randPos,&enemyTypes[rand])->entity);
-        stopCost -= enemyTypes[rand].cost;
-        id++;
-        //addToEntityBuffer(createEnemy(randPos,&enemyTypes[1])->entity);
-        break;
-      }
+  while(budget > 0 && id < maxCount){
+    randPos = getRandomOpenTile(rooms, n);
+    if(!(exitPos.x == randPos.x && exitPos.x == randPos.y) && !isInCircle(randPos.y,randPos.x,rooms[0].center.y,rooms[0].center.x,10)){
+      rand = randRange(0,maxRand);
+      addToEntityBuffer(createEnemy(randPos,&enemyTypes[rand])->entity);
+      budget -= enemyTypes[rand].cost;
+      id++;
     }
   }
 }
 
 void spawnLoot(Room* rooms,int n,int count){
   Position randPos = {0,0};
-  for(int i = 0; i < count; i++){
-    while(TRUE){
-      randPos = getRandomOpenTile(rooms, n);
-      if(!(exitPos.x == randPos.x && exitPos.x == randPos.y) && !isInCircle(randPos.y,randPos.x,rooms[0].center.y,rooms[0].center.x,5)){
-        int r = randRange(1,4);
-        if(r == 1){
-          addToEntityBuffer(createItem(randPos, "healing potion s", 1, 20)->entity);
-        } else {
-          addToEntityBuffer(createItem(randPos, "pile of gold", 0, randRange(5,20))->entity);
-        }
-        break;
+  int i = 0;
+  while(i<count){
+    randPos = getRandomOpenTile(rooms, n);
+    if(!(exitPos.x == randPos.x && exitPos.x == randPos.y) && !isInCircle(randPos.y,randPos.x,rooms[0].center.y,rooms[0].center.x,5)){
+      int r = randRange(1,4);
+      if(r == 1){
+        addToEntityBuffer(createItem(randPos, "healing potion s", 1, 20)->entity);
+      } else {
+        addToEntityBuffer(createItem(randPos, "pile of gold", 0, randRange(5,20))->entity);
       }
     }
   }
