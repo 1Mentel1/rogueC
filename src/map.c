@@ -111,6 +111,7 @@ void spawnLoot(Room* rooms,int n,int count){
       } else {
         addToEntityBuffer(createItem(randPos, "pile of gold", 0, randRange(5,20))->entity);
       }
+      i++;
     }
   }
 }

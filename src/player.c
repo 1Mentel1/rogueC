@@ -47,28 +47,10 @@ void controlsMessage(int id)
   }
 }
 
-bool handleInput(int input) // returns whether an input was interpreted
-{
-  int x = controlMode;
-  if (queuedLvls > 0)
-  {
-    x = 2;
-    printMessage("You have leveled up! Pick an ability score to improve.", 0);
-    char str[32];
-    int atk = player->pStats.attackBase + player->stats.attack;
-    int def = player->pStats.defenceBase + player->stats.defence;
-    sprintf(str, "  r: +ATK (%d -> %d)   t: +DEF (%d -> %d)  y: +Max HP (%d -> %d)", atk, atk + 1, def, def + 1, player->stats.maxHp, player->stats.maxHp + 10);
-    printMessage(str, 1);
-    printMessage("", 2);
-  }
-
+bool explorationControls(int input){
   Position newPos = {player->entity->pos.y, player->entity->pos.x};
-
-  switch (x)
+  switch (input)
   {
-  case 0:
-    switch (input)
-    {
     // up
     case 'w':
       newPos.y--;
@@ -86,31 +68,35 @@ bool handleInput(int input) // returns whether an input was interpreted
       newPos.x++;
       break;
     case 'e':
-      if (playerTarget != -1 && entityBuffer[playerTarget]->type == Type_Item)
+      if (playerTarget >= 0 && entityBuffer[playerTarget]->type == Type_Item)
       {
         useItemFromBuffer(playerTarget);
         makeEntFOV(player->entity);
       }
-      else if (playerTarget != -1 && entityBuffer[playerTarget]->type == Type_Object)
+      else if (playerTarget >= 0 && entityBuffer[playerTarget]->type == Type_Object)
       {
         Object *obj = entityBuffer[playerTarget]->parent;
         objectAction(obj->actionId);
       }
       return TRUE;
       break;
-
     default:
       break;
-    }
-    break;
+  }
+  
+  if (player->entity->pos.y != newPos.y || player->entity->pos.x != newPos.x)
+  {
+    movePlayer(newPos);
+    return TRUE;
+  }
+  return FALSE;
+}
 
-  case 1:;
-    Enemy *en = entityBuffer[playerTarget]->parent;
-    switch (input)
-    {
+bool combatControls(int input){
+  Enemy *en = entityBuffer[playerTarget]->parent;
+  switch (input){
     case 'z': // attack
-      if (dealDamage(en, player->stats.attack + player->pStats.attackBase))
-      {
+      if (dealDamage(en, player->stats.attack + player->pStats.attackBase)){
         char str[96];
         giveXp(en->xpReward);
         sprintf(str, "You have killed the %s and gained %dxp.", entityBuffer[playerTarget]->name, en->xpReward);
@@ -122,29 +108,23 @@ bool handleInput(int input) // returns whether an input was interpreted
         makeEntFOV(player->entity);
         controlMode = 0;
         playerTarget = -1;
-        return FALSE;
-      }
-      else
-      {
+      } else {
         char str[96];
         sprintf(str, "> You have attacked the %s and delt %d damage.", entityBuffer[playerTarget]->name, clamp((player->stats.attack + player->pStats.attackBase - en->stats.defence), 0, INT_MAX));
         printMessage(str, 0);
         sprintf(str, "The %s has attacked you and delt %d damage.", entityBuffer[playerTarget]->name, clamp(en->stats.attack - player->pStats.defenceBase - player->stats.defence, 0, INT_MAX));
         takeDamage(en->stats.attack, entityBuffer[playerTarget]->name);
         printMessage(str, 1);
-        return FALSE;
       }
+      return FALSE;
       break;
     case 'x': // ran away
-      if (randRange(1, 2) == 1)
-      {
+      if (randRange(1, 2) == 1){
         controlMode = 0;
         char str[64] = "> You have ran away from the ";
         printMessage(strcat(str, entityBuffer[playerTarget]->name), 0);
         en->stun = 5;
-      }
-      else
-      {
+      } else {
         char str[96] = "> You have failed to run away from the ";
         printMessage(strcat(str, entityBuffer[playerTarget]->name), 0);
         sprintf(str, "The %s has attacked you and delt %d damage.", entityBuffer[playerTarget]->name, clamp(en->stats.attack - player->pStats.defenceBase - player->stats.defence, 0, INT_MAX));
@@ -153,13 +133,21 @@ bool handleInput(int input) // returns whether an input was interpreted
       }
       return TRUE;
       break;
-    default:
-      break;
-    }
-    break;
-  case 2:
-    switch (input)
-    {
+  }
+  return FALSE;
+}
+
+bool levelUpControls(int input){
+  
+  printMessage("You have leveled up! Pick an ability score to improve.", 0);
+  char str1[96];
+  int atk = player->pStats.attackBase + player->stats.attack;
+  int def = player->pStats.defenceBase + player->stats.defence;
+  sprintf(str1, "  r: +ATK (%d -> %d)   t: +DEF (%d -> %d)  y: +Max HP (%d -> %d)", atk, atk + 1, def, def + 1, player->stats.maxHp, player->stats.maxHp + 10);
+  printMessage(str1, 1);
+  printMessage("", 2);
+
+  switch (input){
     case 'r': // increase attack
       player->pStats.attackBase += 1;
       drawHud();
@@ -176,42 +164,57 @@ bool handleInput(int input) // returns whether an input was interpreted
       drawHud();
       queuedLvls -= 1;
       break;
-    default:
-      break;
-    }
-    if (queuedLvls <= 0)
-    {
-      playerTarget = -2;
-      printMessage("", 1);
-      checkCollider();
-    }
-    break;
-  case 3:
-    if (input == 'r')
-    {
-      
-      free(player->entity);
-      free(player);
-      player = NULL;
-      controlMode = 0;
-      currentFloor = 1;
-      resetStage();
-      printMessage("", 2);
-      playerTarget = -2;
-      stopClear = FALSE;
-    }
-    printMessage("", 0);
+  }
+  
+  if (queuedLvls <= 0){
+    playerTarget = -1;
     printMessage("", 1);
-    break;
-  default:
-    break;
+    checkCollider();
+  }
+  return FALSE;
+}
+
+bool deathControls(int input){
+  if (input == 'r'){
+    free(player->entity);
+    free(player);
+    player = NULL;
+    controlMode = 0;
+    currentFloor = 1;
+    resetStage();
+    printMessage("", 2);
+    playerTarget = -2;
+    stopClear = FALSE;
+  }
+  printMessage("", 0);
+  printMessage("", 1);
+}
+
+bool handleInput(int input) // returns whether the input that was pressed led to an action that advances the game time.
+{
+  int mode = controlMode;
+  if (queuedLvls > 0)
+  {
+    mode = 2;
   }
 
-  if (player->entity->pos.y != newPos.y || player->entity->pos.x != newPos.x)
-  {
-    movePlayer(newPos);
-    return TRUE;
+  switch (mode){
+    case 0:
+      return explorationControls(input);
+      break;
+    case 1:;
+      return combatControls(input);
+      break;
+    case 2:;
+      return levelUpControls(input);
+      break;
+    case 3:;
+      return deathControls(input);
+      break;
+    default:
+      break;
   }
+  
   return FALSE;
 }
 

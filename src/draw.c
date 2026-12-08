@@ -78,5 +78,6 @@ void drawHud(void){
 
 void printMessage(char newMsg[],int line)
 {
+  if(line < 0 || line >= sizeof(msg)/sizeof(msg[0])){return;}
   strcpy(msg[line], newMsg);
 }
