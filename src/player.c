@@ -188,6 +188,7 @@ bool deathControls(int input){
   }
   printMessage("", 0);
   printMessage("", 1);
+  return FALSE;
 }
 
 bool handleInput(int input) // returns whether the input that was pressed led to an action that advances the game time.
@@ -211,10 +212,7 @@ bool handleInput(int input) // returns whether the input that was pressed led to
     case 3:;
       return deathControls(input);
       break;
-    default:
-      break;
   }
-  
   return FALSE;
 }
 
