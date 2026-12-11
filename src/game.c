@@ -25,12 +25,14 @@ bool cursesSetup(void)
 }
 
 void setup(){
-  Position start_pos;
+  Position start_pos = {};
   cursesSetup();
   srand(time(NULL));
 
+  freeMap();
   map = createMapTiles();
   start_pos = setupMap();
+
   if (player == NULL){
     player = createPlayer(start_pos);
   } else {

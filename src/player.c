@@ -40,7 +40,7 @@ void controlsMessage(int id)
     printMessage("wasd: move | e: interact", 2);
     break;
   case 1:
-    printMessage("z: attack | x: flee", 2);
+    printMessage("z: attack | x: flee[50\%]", 2);
     break;
   default:
     break;
@@ -131,7 +131,7 @@ bool combatControls(int input){
         takeDamage(en->stats.attack, entityBuffer[playerTarget]->name);
         printMessage(str, 1);
       }
-      return TRUE;
+      return FALSE;
       break;
   }
   return FALSE;

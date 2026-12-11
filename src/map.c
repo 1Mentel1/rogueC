@@ -6,7 +6,7 @@ Position exitPos = {0,0};
 EnemyIni enemyTypes[7] = {
   (EnemyIni){.ch = 'r', .name="rat", .maxHp = 4, .attack = 2, .defence = 0, .xpReward = 3, .cost = 1},
   (EnemyIni){.ch = 's', .name="slime", .maxHp = 6, .attack = 3, .defence = 0, .xpReward = 5, .cost = 1},
-  (EnemyIni){.ch = 'z', .name="zombie", .maxHp = 8, .attack = 5, .defence = 1, .xpReward = 12, .cost = 3},
+  (EnemyIni){.ch = 'z', .name="zombie", .maxHp = 4, .attack = 5, .defence = 1, .xpReward = 12, .cost = 3},
   (EnemyIni){.ch = 'w', .name="wolf", .maxHp = 6, .attack = 7, .defence = 0, .xpReward = 20, .cost = 5},
   (EnemyIni){.ch = 'o', .name="orc", .maxHp = 12, .attack = 6, .defence = 2, .xpReward = 45, .cost = 10},
 };
@@ -150,11 +150,14 @@ Position setupMap(void)
 
 void freeMap(void)
 { 
-  for (int y = 0; y < MAP_HEIGHT; y++)
-  { 
-    free(map[y]);
-  } 
-  free(map);
+  if(map != NULL){
+    for (int y = 0; y < sizeof(map)/sizeof(map[0]); y++)
+    { 
+      for (int x = 0; x < sizeof(map[y])/sizeof(map[y][0]); x++){free(&(map[y][x]));}
+      free(map[y]);
+    } 
+    free(map);
+  }
 } 
 
 void objectAction(int id){

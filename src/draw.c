@@ -28,7 +28,7 @@ void drawEntity(Entity* entity)
 { 
   if(entity->visible){
     mvaddch(entity->pos.y, entity->pos.x, entity->ch | entity->color);
-  } else if (entity->seen){
+  } else if (entity->seen && (map == NULL || map[entity->pos.y][entity->pos.x].seen)){
     mvaddch(entity->pos.y, entity->pos.x, entity->ch | COLOR_PAIR(SEEN_ENTITY));
   }
 }
